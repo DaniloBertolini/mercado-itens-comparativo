@@ -3,7 +3,7 @@ import { emptyCompra, newId, type Check, type Compra, type Item, type Unlisted }
 import { expectedOf, summarize } from '../core/conferencia';
 import { formatBRL } from '../core/money';
 import { deletePhoto, deletePhotos, loadCompra, saveCompra, savePhoto } from '../storage/db';
-import { describeAnnotated } from './common';
+import { Chip, describeAnnotated } from './common';
 import { Conferencia } from './Conferencia';
 import { Contestacao } from './Contestacao';
 import { ItemForm, type ItemDraft } from './ItemForm';
@@ -97,7 +97,7 @@ export function App() {
   const isEmpty = compra.items.length === 0 && compra.unlisted.length === 0;
 
   return (
-    <div class="app">
+    <div class={`app mode-${mode}`}>
       <header class="top">
         <div class="tabs" role="tablist">
           <button role="tab" aria-selected={mode === 'anotar'} class={mode === 'anotar' ? 'on' : ''} onClick={() => setMode('anotar')}>
@@ -115,40 +115,42 @@ export function App() {
           </button>
         </div>
         <div class="expected">
-          <span>Total esperado</span>
-          <strong>{formatBRL(summary.expectedTotal)}</strong>
-          {summary.unknownCount > 0 && <small>+ {summary.unknownCount} por kg</small>}
+          <span class="label">
+            Total esperado · {compra.items.length} {compra.items.length === 1 ? 'item' : 'itens'}
+            {summary.unknownCount > 0 && ` · ${summary.unknownCount} por kg sem peso`}
+          </span>
+          <strong class="amount">{formatBRL(summary.expectedTotal)}</strong>
         </div>
       </header>
 
       <main>
         {mode === 'anotar' ? (
-          <>
-            <section class="card">
-              <ItemForm submitLabel="adicionar" onSubmit={addItem} />
-            </section>
-            {compra.items.length === 0 ? (
-              <p class="empty">Anote o preço da gôndola de cada produto que pegar. No caixa, toque em “Conferir no caixa”.</p>
-            ) : (
-              <ul class="list">
-                {compra.items.map((item) => (
-                  <li key={item.id} class="item-row" onClick={() => setEditingId(item.id)}>
-                    <div class="what">
-                      <div class="name">
-                        {item.name}
-                        {item.photoId && <span class="tag">📷</span>}
-                      </div>
+          compra.items.length === 0 ? (
+            <p class="empty">
+              Anote o preço da gôndola de cada produto que pegar.
+              <br />
+              No caixa, toque em <b>Conferir no caixa</b>.
+            </p>
+          ) : (
+            <ul class="list">
+              {compra.items.map((item) => (
+                <li key={item.id} class="item-row" onClick={() => setEditingId(item.id)}>
+                  <Chip item={item} />
+                  <div class="what">
+                    <div class="name">{item.name}</div>
+                    {(item.note || item.photoId || item.kind === 'weight' || item.quantity > 1) && (
                       <div class="sub">
-                        {describeAnnotated(item)}
-                        {item.note && ` · ${item.note}`}
+                        {item.kind === 'weight' || item.quantity > 1 ? describeAnnotated(item) : ''}
+                        {item.note && <span class="note-tag">{item.note}</span>}
+                        {item.photoId && <span class="photo-tag">foto</span>}
                       </div>
-                    </div>
-                    <strong>{formatExpected(item)}</strong>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </>
+                    )}
+                  </div>
+                  <strong class="value">{formatExpected(item)}</strong>
+                </li>
+              ))}
+            </ul>
+          )
         ) : (
           <Conferencia
             compra={compra}
@@ -162,11 +164,17 @@ export function App() {
         )}
 
         {!isEmpty && (
-          <button class="ghost danger wide clear" onClick={clearCompra}>
+          <button class="clear" onClick={clearCompra}>
             limpar compra
           </button>
         )}
       </main>
+
+      {mode === 'anotar' && (
+        <section class="dock">
+          <ItemForm submitLabel="Adicionar" onSubmit={addItem} />
+        </section>
+      )}
 
       {editing && (
         <div class="sheet-backdrop" onClick={() => setEditingId(null)}>

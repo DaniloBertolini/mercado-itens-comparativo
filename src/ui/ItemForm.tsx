@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Item } from '../core/compra';
 import { centsToInput, gramsToInput, parseKilos, parsePrice } from '../core/money';
+import { CameraIcon, PencilIcon, PlusIcon, StepperControl } from './common';
 import { compressPhoto, usePhotoUrl } from './photo';
 
 export interface ItemDraft {
@@ -97,68 +98,61 @@ export function ItemForm({ initial, submitLabel, onSubmit, onRemove, onCancel }:
 
   return (
     <form class="item-form" onSubmit={submit} noValidate>
-      <div class="row">
-        <label class={`field price ${tried && priceCents === null ? 'invalid' : ''}`}>
-          <span>{kind === 'weight' ? 'R$ / kg' : 'R$'}</span>
-          <input
-            ref={priceRef}
-            inputMode="decimal"
-            enterKeyHint="next"
-            placeholder="0,00"
-            value={price}
-            onInput={(e) => {
-              setPrice(e.currentTarget.value);
-              setTried(false);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                nameRef.current?.focus();
-              }
-            }}
-          />
-        </label>
-        <label class={`field name ${tried && !name.trim() ? 'invalid' : ''}`}>
-          <span>Produto</span>
-          <input
-            ref={nameRef}
-            enterKeyHint="done"
-            autoCapitalize="sentences"
-            placeholder="ex.: arroz 5kg"
-            value={name}
-            onInput={(e) => {
-              setName(e.currentTarget.value);
-              setTried(false);
-            }}
-          />
-        </label>
-      </div>
+      <label class={`price-field ${tried && priceCents === null ? 'invalid' : ''}`}>
+        <span class="prefix">{kind === 'weight' ? 'R$/kg' : 'R$'}</span>
+        <input
+          ref={priceRef}
+          inputMode="decimal"
+          enterKeyHint="next"
+          placeholder="0,00"
+          aria-label={kind === 'weight' ? 'Preço por kg na gôndola' : 'Preço na gôndola'}
+          value={price}
+          onInput={(e) => {
+            setPrice(e.currentTarget.value);
+            setTried(false);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              nameRef.current?.focus();
+            }
+          }}
+        />
+      </label>
 
-      <div class="row controls">
+      <label class={`field ${tried && !name.trim() ? 'invalid' : ''}`}>
+        <input
+          ref={nameRef}
+          enterKeyHint="done"
+          autoCapitalize="sentences"
+          placeholder="Produto, ex.: arroz 5kg"
+          aria-label="Produto"
+          value={name}
+          onInput={(e) => {
+            setName(e.currentTarget.value);
+            setTried(false);
+          }}
+        />
+      </label>
+
+      <div class="controls">
         <div class="segmented" role="group" aria-label="Tipo de venda">
-          <button type="button" class={kind === 'unit' ? 'on' : ''} onClick={() => setKind('unit')}>
+          <button type="button" class={kind === 'unit' ? 'on' : ''} aria-pressed={kind === 'unit'} onClick={() => setKind('unit')}>
             un
           </button>
-          <button type="button" class={kind === 'weight' ? 'on' : ''} onClick={() => setKind('weight')}>
+          <button type="button" class={kind === 'weight' ? 'on' : ''} aria-pressed={kind === 'weight'} onClick={() => setKind('weight')}>
             kg
           </button>
         </div>
 
         {kind === 'unit' ? (
-          <div class="stepper" aria-label="Quantidade">
-            <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} aria-label="menos">
-              −
-            </button>
-            <output>{quantity}</output>
-            <button type="button" onClick={() => setQuantity((q) => q + 1)} aria-label="mais">
-              +
-            </button>
-          </div>
+          <StepperControl value={quantity} onChange={setQuantity} label="Quantidade" />
         ) : (
           <label class={`field kilos ${kilosInvalid ? 'invalid' : ''}`}>
             <input
               inputMode="decimal"
               placeholder="peso (opcional)"
+              aria-label="Peso em kg"
               value={kilos}
               onInput={(e) => setKilos(e.currentTarget.value)}
             />
@@ -166,19 +160,20 @@ export function ItemForm({ initial, submitLabel, onSubmit, onRemove, onCancel }:
         )}
 
         <button type="button" class={`icon ${previewUrl ? 'has' : ''}`} onClick={() => fileRef.current?.click()} aria-label="Foto da etiqueta">
-          {previewUrl ? <img src={previewUrl} alt="" /> : '📷'}
+          {previewUrl ? <img src={previewUrl} alt="" /> : <CameraIcon />}
         </button>
         <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={pickPhoto} />
 
-        <button type="button" class={`icon ${showNote ? 'has' : ''}`} onClick={() => setShowNote((s) => !s)} aria-label="Observação">
-          ✎
+        <button type="button" class={`icon ${showNote || note ? 'has' : ''}`} onClick={() => setShowNote((s) => !s)} aria-label="Observação">
+          <PencilIcon />
         </button>
       </div>
 
       {showNote && (
-        <label class="field note">
+        <label class="field">
           <input
-            placeholder='observação (ex.: "leve 3 pague 2")'
+            placeholder='Observação, ex.: "leve 3 pague 2"'
+            aria-label="Observação"
             value={note}
             onInput={(e) => setNote(e.currentTarget.value)}
           />
@@ -191,10 +186,10 @@ export function ItemForm({ initial, submitLabel, onSubmit, onRemove, onCancel }:
         </button>
       )}
 
-      <div class="row actions">
+      <div class="actions">
         {onRemove && (
           <button type="button" class="ghost danger" onClick={onRemove}>
-            remover item
+            remover
           </button>
         )}
         {onCancel && (
@@ -203,6 +198,7 @@ export function ItemForm({ initial, submitLabel, onSubmit, onRemove, onCancel }:
           </button>
         )}
         <button type="submit" class="primary">
+          {!initial && <PlusIcon />}
           {submitLabel}
         </button>
       </div>

@@ -9,6 +9,8 @@ export default defineConfig({
     preact(),
     VitePWA({
       registerType: 'autoUpdate',
+      // Fontes entram no cache: o app precisa abrir sem sinal dentro do mercado.
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png}', '**/*-latin-wght-*.woff2'] },
       includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png'],
       manifest: {
         name: 'Confere Preço',
@@ -17,8 +19,8 @@ export default defineConfig({
         lang: 'pt-BR',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#f6f7f5',
-        theme_color: '#0f766e',
+        background_color: '#111311',
+        theme_color: '#111311',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import type { Check, Compra, Item, Unlisted } from '../core/compra';
 import type { ItemResult, Summary } from '../core/conferencia';
 import { centsToInput, formatBRL, gramsToInput, parseKilos, parsePrice } from '../core/money';
-import { describeAnnotated, Stepper } from './common';
+import { CheckIcon, Chip, describeAnnotated, NotEqualIcon, Stepper } from './common';
 
 interface Props {
   compra: Compra;
@@ -104,6 +104,7 @@ function CheckRow({ result, onCheck, onContest }: { result: ItemResult; onCheck:
   return (
     <li class={`check-row ${verdict}`}>
       <div class="line" onClick={verdict === 'divergent' ? onContest : undefined}>
+        <Chip item={item} />
         <div class="what">
           <div class="name">{item.name}</div>
           <div class="sub">{describeAnnotated(item)}</div>
@@ -113,10 +114,10 @@ function CheckRow({ result, onCheck, onContest }: { result: ItemResult; onCheck:
           !editing && (
             <div class="buttons" onClick={(e) => e.stopPropagation()}>
               <button class="ok-btn" aria-label="bateu" onClick={() => onCheck({ kind: 'ok' })}>
-                ✓
+                <CheckIcon />
               </button>
               <button class="diff-btn" aria-label="cobrou diferente" onClick={() => setEditing(true)}>
-                ≠
+                <NotEqualIcon />
               </button>
             </div>
           )
@@ -221,6 +222,7 @@ function UnlistedSection({
           {unlisted.map((u) => (
             <li key={u.id} class="check-row divergent">
               <div class="line" onClick={() => onContest(u.id)}>
+                <span class="chip">{u.quantity}×</span>
                 <div class="what">
                   <div class="name">{u.name}</div>
                   <div class="sub">
@@ -276,7 +278,7 @@ function UnlistedSection({
           </div>
         </form>
       ) : (
-        <button class="ghost wide" onClick={() => setOpen(true)}>
+        <button class="ghost wide dashed" onClick={() => setOpen(true)}>
           + cobrado e não anotei
         </button>
       )}
